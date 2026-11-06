@@ -1,8 +1,8 @@
 package cz.editor;
 
+import cz.editor.ui.MainWindow;
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -10,7 +10,9 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         stage.setTitle("Grafický editor");
-        stage.setScene(new Scene(new StackPane(), 1000, 700));
+        stage.setScene(new Scene(new MainWindow(stage).build(), 1000, 700));
+        stage.setMinWidth(600);
+        stage.setMinHeight(450);
         stage.show();
     }
 }
