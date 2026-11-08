@@ -1,8 +1,13 @@
 package cz.editor.ui;
 
+import cz.editor.image.PixelImage;
+import cz.editor.io.ImageFiles;
+import java.io.File;
+import java.io.IOException;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
@@ -13,6 +18,7 @@ import javafx.scene.control.TitledPane;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 /** Main window: menu on top, image in the middle, controls on the right. */
@@ -22,6 +28,7 @@ public class MainWindow {
     private final ImagePane imagePane = new ImagePane();
     private final TextArea log = new TextArea();
     private final VBox sidePanel = new VBox(8);
+    private PixelImage image;
 
     public MainWindow(Stage stage) {
         this.stage = stage;
@@ -34,6 +41,8 @@ public class MainWindow {
 
         sidePanel.setPadding(new Insets(8));
         sidePanel.getChildren().addAll(
+                section("Soubor", new VBox(4,
+                        button("Otevřít obrázek", this::open))),
                 section("Stav", log));
 
         ScrollPane scroll = new ScrollPane(sidePanel);
@@ -50,8 +59,38 @@ public class MainWindow {
     private MenuBar createMenu() {
         Menu file = new Menu("Soubor");
         file.getItems().addAll(
+                item("Otevřít…", "Shortcut+O", this::open),
                 item("Konec", "Shortcut+Q", Platform::exit));
         return new MenuBar(file);
+    }
+
+    private void open() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Otevřít obrázek");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Obrázky", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif"));
+        File file = chooser.showOpenDialog(stage);
+        if (file == null) {
+            return;
+        }
+        try {
+            show(ImageFiles.load(file));
+            log("Načten obrázek: " + file.getName());
+        } catch (IOException e) {
+            error("Obrázek se nepodařilo načíst", e.getMessage());
+        }
+    }
+
+    private void show(PixelImage newImage) {
+        image = newImage;
+        imagePane.setImage(FxImages.toFx(image));
+    }
+
+    private void error(String header, String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, message);
+        alert.setHeaderText(header);
+        alert.initOwner(stage);
+        alert.showAndWait();
     }
 
     private static MenuItem item(String text, String shortcut, Runnable action) {
