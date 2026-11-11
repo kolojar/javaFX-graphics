@@ -29,6 +29,7 @@ public class MainWindow {
     private final TextArea log = new TextArea();
     private final VBox sidePanel = new VBox(8);
     private PixelImage image;
+    private File file;
 
     public MainWindow(Stage stage) {
         this.stage = stage;
@@ -42,7 +43,9 @@ public class MainWindow {
         sidePanel.setPadding(new Insets(8));
         sidePanel.getChildren().addAll(
                 section("Soubor", new VBox(4,
-                        button("Otevřít obrázek", this::open))),
+                        button("Otevřít obrázek", this::open),
+                        button("Uložit", this::save),
+                        button("Uložit jako…", this::saveAs))),
                 section("Stav", log));
 
         ScrollPane scroll = new ScrollPane(sidePanel);
@@ -60,6 +63,8 @@ public class MainWindow {
         Menu file = new Menu("Soubor");
         file.getItems().addAll(
                 item("Otevřít…", "Shortcut+O", this::open),
+                item("Uložit", "Shortcut+S", this::save),
+                item("Uložit jako…", "Shortcut+Shift+S", this::saveAs),
                 item("Konec", "Shortcut+Q", Platform::exit));
         return new MenuBar(file);
     }
@@ -69,15 +74,53 @@ public class MainWindow {
         chooser.setTitle("Otevřít obrázek");
         chooser.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Obrázky", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif"));
-        File file = chooser.showOpenDialog(stage);
-        if (file == null) {
+        File chosen = chooser.showOpenDialog(stage);
+        if (chosen == null) {
             return;
         }
         try {
-            show(ImageFiles.load(file));
-            log("Načten obrázek: " + file.getName());
+            show(ImageFiles.load(chosen));
+            file = chosen;
+            log("Načten obrázek: " + chosen.getName());
         } catch (IOException e) {
             error("Obrázek se nepodařilo načíst", e.getMessage());
+        }
+    }
+
+    private void save() {
+        if (file == null) {
+            saveAs();
+        } else {
+            write(file);
+        }
+    }
+
+    private void saveAs() {
+        if (image == null) {
+            log("Není co uložit.");
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Uložit jako");
+        chooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("PNG", "*.png"),
+                new FileChooser.ExtensionFilter("JPEG", "*.jpg", "*.jpeg"),
+                new FileChooser.ExtensionFilter("BMP", "*.bmp"));
+        chooser.setInitialFileName("obrazek.png");
+        File chosen = chooser.showSaveDialog(stage);
+        if (chosen != null && write(chosen)) {
+            file = chosen;
+        }
+    }
+
+    private boolean write(File target) {
+        try {
+            ImageFiles.save(image, target);
+            log("Uloženo: " + target.getName());
+            return true;
+        } catch (IOException e) {
+            error("Obrázek se nepodařilo uložit", e.getMessage());
+            return false;
         }
     }
 
