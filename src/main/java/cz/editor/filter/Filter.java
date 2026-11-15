@@ -7,5 +7,10 @@ public interface Filter {
 
     String name();
 
+    /** Returns null when the filter has nothing to adjust. */
+    default Parameter parameter() {
+        return null;
+    }
+
     PixelImage apply(PixelImage source, int value);
 }
