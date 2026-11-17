@@ -1,5 +1,8 @@
 package cz.editor.ui;
 
+import cz.editor.filter.Filter;
+import cz.editor.filter.FilterRegistry;
+import cz.editor.filter.Parameter;
 import cz.editor.image.PixelImage;
 import cz.editor.io.ImageFiles;
 import java.io.File;
@@ -9,6 +12,8 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -28,6 +33,7 @@ public class MainWindow {
     private final ImagePane imagePane = new ImagePane();
     private final TextArea log = new TextArea();
     private final VBox sidePanel = new VBox(8);
+    private final ListView<Filter> filterList = new ListView<>();
     private PixelImage image;
     private File file;
 
@@ -40,12 +46,26 @@ public class MainWindow {
         log.setPrefRowCount(6);
         log.setWrapText(true);
 
+        filterList.getItems().setAll(FilterRegistry.all());
+        filterList.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(Filter filter, boolean empty) {
+                super.updateItem(filter, empty);
+                setText(empty || filter == null ? null : filter.name());
+            }
+        });
+        filterList.getSelectionModel().selectFirst();
+        filterList.setPrefHeight(170);
+
         sidePanel.setPadding(new Insets(8));
         sidePanel.getChildren().addAll(
                 section("Soubor", new VBox(4,
                         button("Otevřít obrázek", this::open),
                         button("Uložit", this::save),
                         button("Uložit jako…", this::saveAs))),
+                section("Filtry", new VBox(4,
+                        filterList,
+                        button("Použít filtr", this::applySelected))),
                 section("Stav", log));
 
         ScrollPane scroll = new ScrollPane(sidePanel);
@@ -66,7 +86,15 @@ public class MainWindow {
                 item("Uložit", "Shortcut+S", this::save),
                 item("Uložit jako…", "Shortcut+Shift+S", this::saveAs),
                 item("Konec", "Shortcut+Q", Platform::exit));
-        return new MenuBar(file);
+
+        Menu filters = new Menu("Filtry");
+        for (Filter filter : FilterRegistry.all()) {
+            filters.getItems().add(item(filter.name(), null, () -> {
+                filterList.getSelectionModel().select(indexOf(filter.name()));
+                applySelected();
+            }));
+        }
+        return new MenuBar(file, filters);
     }
 
     private void open() {
@@ -122,6 +150,27 @@ public class MainWindow {
             error("Obrázek se nepodařilo uložit", e.getMessage());
             return false;
         }
+    }
+
+    private int indexOf(String name) {
+        for (int i = 0; i < filterList.getItems().size(); i++) {
+            if (filterList.getItems().get(i).name().equals(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void applySelected() {
+        Filter filter = filterList.getSelectionModel().getSelectedItem();
+        if (image == null || filter == null) {
+            log("Nejdřív otevřete obrázek a vyberte filtr.");
+            return;
+        }
+        Parameter parameter = filter.parameter();
+        int value = parameter == null ? 0 : parameter.defaultValue();
+        show(filter.apply(image, value));
+        log("Použit filtr: " + filter.name());
     }
 
     private void show(PixelImage newImage) {
