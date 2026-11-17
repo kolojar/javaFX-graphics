@@ -12,12 +12,14 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TitledPane;
 import javafx.scene.input.KeyCombination;
@@ -34,6 +36,8 @@ public class MainWindow {
     private final TextArea log = new TextArea();
     private final VBox sidePanel = new VBox(8);
     private final ListView<Filter> filterList = new ListView<>();
+    private final Label parameterLabel = new Label();
+    private final Slider slider = new Slider();
     private PixelImage image;
     private File file;
 
@@ -54,6 +58,9 @@ public class MainWindow {
                 setText(empty || filter == null ? null : filter.name());
             }
         });
+        filterList.getSelectionModel().selectedItemProperty()
+                .addListener((observable, old, selected) -> updateParameter(selected));
+        slider.valueProperty().addListener((observable, old, value) -> updateParameterLabel());
         filterList.getSelectionModel().selectFirst();
         filterList.setPrefHeight(170);
 
@@ -66,6 +73,7 @@ public class MainWindow {
                 section("Filtry", new VBox(4,
                         filterList,
                         button("Použít filtr", this::applySelected))),
+                section("Parametr", new VBox(4, parameterLabel, slider)),
                 section("Stav", log));
 
         ScrollPane scroll = new ScrollPane(sidePanel);
@@ -161,14 +169,32 @@ public class MainWindow {
         return -1;
     }
 
+    private void updateParameter(Filter filter) {
+        Parameter parameter = filter == null ? null : filter.parameter();
+        slider.setDisable(parameter == null);
+        if (parameter != null) {
+            slider.setMin(parameter.min());
+            slider.setMax(parameter.max());
+            slider.setValue(parameter.defaultValue());
+        }
+        updateParameterLabel();
+    }
+
+    private void updateParameterLabel() {
+        Filter filter = filterList.getSelectionModel().getSelectedItem();
+        Parameter parameter = filter == null ? null : filter.parameter();
+        parameterLabel.setText(parameter == null
+                ? "Tento filtr nemá parametr."
+                : parameter.label() + ": " + Math.round(slider.getValue()));
+    }
+
     private void applySelected() {
         Filter filter = filterList.getSelectionModel().getSelectedItem();
         if (image == null || filter == null) {
             log("Nejdřív otevřete obrázek a vyberte filtr.");
             return;
         }
-        Parameter parameter = filter.parameter();
-        int value = parameter == null ? 0 : parameter.defaultValue();
+        int value = (int) Math.round(slider.getValue());
         show(filter.apply(image, value));
         log("Použit filtr: " + filter.name());
     }
