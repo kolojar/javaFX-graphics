@@ -67,6 +67,7 @@ public class MainWindow {
         sidePanel.setPadding(new Insets(8));
         sidePanel.getChildren().addAll(
                 section("Soubor", new VBox(4,
+                        button("Vygenerovat obrázek", this::generate),
                         button("Otevřít obrázek", this::open),
                         button("Uložit", this::save),
                         button("Uložit jako…", this::saveAs))),
@@ -90,6 +91,7 @@ public class MainWindow {
     private MenuBar createMenu() {
         Menu file = new Menu("Soubor");
         file.getItems().addAll(
+                item("Vygenerovat…", "Shortcut+N", this::generate),
                 item("Otevřít…", "Shortcut+O", this::open),
                 item("Uložit", "Shortcut+S", this::save),
                 item("Uložit jako…", "Shortcut+Shift+S", this::saveAs),
@@ -103,6 +105,14 @@ public class MainWindow {
             }));
         }
         return new MenuBar(file, filters);
+    }
+
+    private void generate() {
+        new GeneratorDialog(stage).showAndWait().ifPresent(generated -> {
+            show(generated);
+            file = null;
+            log("Vygenerován nový obrázek " + generated.width() + " × " + generated.height());
+        });
     }
 
     private void open() {
