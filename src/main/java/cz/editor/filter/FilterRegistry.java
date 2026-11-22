@@ -14,7 +14,9 @@ public final class FilterRegistry {
                 new GrayscaleFilter(),
                 new ThresholdFilter(),
                 new MirrorFilter(),
-                new RotateFilter()
+                new RotateFilter(),
+                new BrightnessFilter(),
+                new ContrastFilter()
         );
     }
 }
