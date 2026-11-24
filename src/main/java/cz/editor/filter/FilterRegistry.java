@@ -16,7 +16,8 @@ public final class FilterRegistry {
                 new MirrorFilter(),
                 new RotateFilter(),
                 new BrightnessFilter(),
-                new ContrastFilter()
+                new ContrastFilter(),
+                new PixelateFilter()
         );
     }
 }
