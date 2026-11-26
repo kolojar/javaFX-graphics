@@ -5,6 +5,7 @@ import cz.editor.filter.FilterRegistry;
 import cz.editor.filter.Parameter;
 import cz.editor.image.PixelImage;
 import cz.editor.io.ImageFiles;
+import cz.editor.model.EditorModel;
 import java.io.File;
 import java.io.IOException;
 import javafx.application.Platform;
@@ -18,12 +19,15 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TitledPane;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -38,7 +42,9 @@ public class MainWindow {
     private final ListView<Filter> filterList = new ListView<>();
     private final Label parameterLabel = new Label();
     private final Slider slider = new Slider();
-    private PixelImage image;
+    private final EditorModel model = new EditorModel();
+    private final RadioButton showOriginal = new RadioButton("Originál");
+    private final RadioButton showEdited = new RadioButton("Upravený");
     private File file;
 
     public MainWindow(Stage stage) {
@@ -64,6 +70,12 @@ public class MainWindow {
         filterList.getSelectionModel().selectFirst();
         filterList.setPrefHeight(170);
 
+        ToggleGroup versions = new ToggleGroup();
+        showOriginal.setToggleGroup(versions);
+        showEdited.setToggleGroup(versions);
+        showEdited.setSelected(true);
+        versions.selectedToggleProperty().addListener((observable, old, selected) -> refresh());
+
         sidePanel.setPadding(new Insets(8));
         sidePanel.getChildren().addAll(
                 section("Soubor", new VBox(4,
@@ -75,6 +87,9 @@ public class MainWindow {
                         filterList,
                         button("Použít filtr", this::applySelected))),
                 section("Parametr", new VBox(4, parameterLabel, slider)),
+                section("Zobrazení", new VBox(6,
+                        new HBox(12, showOriginal, showEdited),
+                        button("Obnovit originál", this::restoreOriginal))),
                 section("Stav", log));
 
         ScrollPane scroll = new ScrollPane(sidePanel);
@@ -109,7 +124,7 @@ public class MainWindow {
 
     private void generate() {
         new GeneratorDialog(stage).showAndWait().ifPresent(generated -> {
-            show(generated);
+            openDocument(generated);
             file = null;
             log("Vygenerován nový obrázek " + generated.width() + " × " + generated.height());
         });
@@ -125,7 +140,7 @@ public class MainWindow {
             return;
         }
         try {
-            show(ImageFiles.load(chosen));
+            openDocument(ImageFiles.load(chosen));
             file = chosen;
             log("Načten obrázek: " + chosen.getName());
         } catch (IOException e) {
@@ -142,7 +157,7 @@ public class MainWindow {
     }
 
     private void saveAs() {
-        if (image == null) {
+        if (model.isEmpty()) {
             log("Není co uložit.");
             return;
         }
@@ -161,7 +176,7 @@ public class MainWindow {
 
     private boolean write(File target) {
         try {
-            ImageFiles.save(image, target);
+            ImageFiles.save(model.current(), target);
             log("Uloženo: " + target.getName());
             return true;
         } catch (IOException e) {
@@ -200,18 +215,41 @@ public class MainWindow {
 
     private void applySelected() {
         Filter filter = filterList.getSelectionModel().getSelectedItem();
-        if (image == null || filter == null) {
+        if (model.isEmpty() || filter == null) {
             log("Nejdřív otevřete obrázek a vyberte filtr.");
             return;
         }
         int value = (int) Math.round(slider.getValue());
-        show(filter.apply(image, value));
+        change(filter.apply(model.current(), value));
         log("Použit filtr: " + filter.name());
     }
 
-    private void show(PixelImage newImage) {
-        image = newImage;
-        imagePane.setImage(FxImages.toFx(image));
+    private void openDocument(PixelImage image) {
+        model.open(image);
+        showEdited.setSelected(true);
+        refresh();
+    }
+
+    private void change(PixelImage image) {
+        model.change(image);
+        showEdited.setSelected(true);
+        refresh();
+    }
+
+    private void refresh() {
+        if (!model.isEmpty()) {
+            PixelImage visible = showOriginal.isSelected() ? model.original() : model.current();
+            imagePane.setImage(FxImages.toFx(visible));
+        }
+    }
+
+    private void restoreOriginal() {
+        if (!model.isEmpty()) {
+            model.restoreOriginal();
+            showEdited.setSelected(true);
+            refresh();
+            log("Obnoven originál.");
+        }
     }
 
     private void error(String header, String message) {
