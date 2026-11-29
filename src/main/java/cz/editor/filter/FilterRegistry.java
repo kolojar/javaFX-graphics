@@ -19,7 +19,8 @@ public final class FilterRegistry {
                 new ContrastFilter(),
                 new PixelateFilter(),
                 new BlurFilter(),
-                new SharpenFilter()
+                new SharpenFilter(),
+                new SepiaFilter()
         );
     }
 }
