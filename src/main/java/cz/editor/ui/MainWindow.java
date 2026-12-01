@@ -89,6 +89,7 @@ public class MainWindow {
                 section("Parametr", new VBox(4, parameterLabel, slider)),
                 section("Zobrazení", new VBox(6,
                         new HBox(12, showOriginal, showEdited),
+                        button("Zpět", this::undo),
                         button("Obnovit originál", this::restoreOriginal))),
                 section("Stav", log));
 
@@ -112,6 +113,11 @@ public class MainWindow {
                 item("Uložit jako…", "Shortcut+Shift+S", this::saveAs),
                 item("Konec", "Shortcut+Q", Platform::exit));
 
+        Menu edit = new Menu("Úpravy");
+        edit.getItems().addAll(
+                item("Zpět", "Shortcut+Z", this::undo),
+                item("Obnovit originál", null, this::restoreOriginal));
+
         Menu filters = new Menu("Filtry");
         for (Filter filter : FilterRegistry.all()) {
             filters.getItems().add(item(filter.name(), null, () -> {
@@ -119,7 +125,7 @@ public class MainWindow {
                 applySelected();
             }));
         }
-        return new MenuBar(file, filters);
+        return new MenuBar(file, edit, filters);
     }
 
     private void generate() {
@@ -240,6 +246,14 @@ public class MainWindow {
         if (!model.isEmpty()) {
             PixelImage visible = showOriginal.isSelected() ? model.original() : model.current();
             imagePane.setImage(FxImages.toFx(visible));
+        }
+    }
+
+    private void undo() {
+        if (model.undo()) {
+            showEdited.setSelected(true);
+            refresh();
+            log("Poslední úprava vrácena.");
         }
     }
 
