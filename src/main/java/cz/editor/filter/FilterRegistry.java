@@ -20,7 +20,8 @@ public final class FilterRegistry {
                 new PixelateFilter(),
                 new BlurFilter(),
                 new SharpenFilter(),
-                new SepiaFilter()
+                new SepiaFilter(),
+                new EmbossFilter()
         );
     }
 }
