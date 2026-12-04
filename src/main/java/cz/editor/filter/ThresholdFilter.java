@@ -17,8 +17,8 @@ public class ThresholdFilter extends PointFilter {
 
     @Override
     protected int transform(int argb, int value) {
-        int average = (PixelImage.red(argb) + PixelImage.green(argb) + PixelImage.blue(argb)) / 3;
-        int colour = average >= value ? 255 : 0;
+        // perceived brightness gives better results than a plain average
+        int colour = Luminance.of(argb) >= value ? 255 : 0;
         return PixelImage.argb(PixelImage.alpha(argb), colour, colour, colour);
     }
 }
