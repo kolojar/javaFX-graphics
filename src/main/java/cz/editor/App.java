@@ -10,7 +10,13 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         stage.setTitle("Grafický editor");
-        stage.setScene(new Scene(new MainWindow(stage).build(), 1000, 700));
+        MainWindow window = new MainWindow(stage);
+        stage.setScene(new Scene(window.build(), 1000, 700));
+        stage.setOnCloseRequest(event -> {
+            if (!window.confirmDiscard()) {
+                event.consume();
+            }
+        });
         stage.setMinWidth(600);
         stage.setMinHeight(450);
         stage.show();

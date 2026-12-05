@@ -13,6 +13,7 @@ import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -111,7 +112,7 @@ public class MainWindow {
                 item("Otevřít…", "Shortcut+O", this::open),
                 item("Uložit", "Shortcut+S", this::save),
                 item("Uložit jako…", "Shortcut+Shift+S", this::saveAs),
-                item("Konec", "Shortcut+Q", Platform::exit));
+                item("Konec", "Shortcut+Q", this::exit));
 
         Menu edit = new Menu("Úpravy");
         edit.getItems().addAll(
@@ -128,7 +129,27 @@ public class MainWindow {
         return new MenuBar(file, edit, filters);
     }
 
+    /** Asks before unsaved changes would be thrown away. */
+    public boolean confirmDiscard() {
+        if (!model.hasUnsavedChanges()) {
+            return true;
+        }
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Neuložené změny budou ztraceny.");
+        alert.setHeaderText("Pokračovat bez uložení?");
+        alert.initOwner(stage);
+        return alert.showAndWait().filter(ButtonType.OK::equals).isPresent();
+    }
+
+    private void exit() {
+        if (confirmDiscard()) {
+            Platform.exit();
+        }
+    }
+
     private void generate() {
+        if (!confirmDiscard()) {
+            return;
+        }
         new GeneratorDialog(stage).showAndWait().ifPresent(generated -> {
             openDocument(generated);
             file = null;
@@ -137,6 +158,9 @@ public class MainWindow {
     }
 
     private void open() {
+        if (!confirmDiscard()) {
+            return;
+        }
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Otevřít obrázek");
         chooser.getExtensionFilters().add(
@@ -183,6 +207,7 @@ public class MainWindow {
     private boolean write(File target) {
         try {
             ImageFiles.save(model.current(), target);
+            model.markSaved();
             log("Uloženo: " + target.getName());
             return true;
         } catch (IOException e) {

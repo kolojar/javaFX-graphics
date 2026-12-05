@@ -12,12 +12,14 @@ public class EditorModel {
     private final Deque<PixelImage> history = new ArrayDeque<>();
     private PixelImage original;
     private PixelImage current;
+    private PixelImage saved;
 
     /** Starts a new document. */
     public void open(PixelImage image) {
         original = image;
         current = image;
         history.clear();
+        saved = image;
     }
 
     public void change(PixelImage image) {
@@ -39,6 +41,14 @@ public class EditorModel {
 
     public void restoreOriginal() {
         change(original);
+    }
+
+    public void markSaved() {
+        saved = current;
+    }
+
+    public boolean hasUnsavedChanges() {
+        return current != saved;
     }
 
     public boolean isEmpty() {
