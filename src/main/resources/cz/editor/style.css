@@ -1,0 +1,13 @@
+.root {
+    -fx-base: #f4f6fb;
+    -fx-accent: #2563eb;
+    -fx-font-size: 13px;
+}
+
+.image-pane {
+    -fx-background-color: #dfe4ee;
+}
+
+.titled-pane > .title {
+    -fx-font-weight: bold;
+}

@@ -126,7 +126,10 @@ public class MainWindow {
                 applySelected();
             }));
         }
-        return new MenuBar(file, edit, filters);
+
+        Menu help = new Menu("Nápověda");
+        help.getItems().add(item("O aplikaci", "F1", this::about));
+        return new MenuBar(file, edit, filters, help);
     }
 
     /** Asks before unsaved changes would be thrown away. */
@@ -289,6 +292,14 @@ public class MainWindow {
             refresh();
             log("Obnoven originál.");
         }
+    }
+
+    private void about() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION,
+                "Jednoduchý editor obrázků v JavaFX.\nTýmový projekt, 4. ročník.");
+        alert.setHeaderText("Grafický editor");
+        alert.initOwner(stage);
+        alert.showAndWait();
     }
 
     private void error(String header, String message) {

@@ -11,7 +11,9 @@ public class App extends Application {
     public void start(Stage stage) {
         stage.setTitle("Grafický editor");
         MainWindow window = new MainWindow(stage);
-        stage.setScene(new Scene(window.build(), 1000, 700));
+        Scene scene = new Scene(window.build(), 1000, 700);
+        scene.getStylesheets().add(App.class.getResource("style.css").toExternalForm());
+        stage.setScene(scene);
         stage.setOnCloseRequest(event -> {
             if (!window.confirmDiscard()) {
                 event.consume();
