@@ -1,0 +1,20 @@
+@startuml
+left to right direction
+actor "Uživatel" as user
+rectangle "Grafický editor" {
+  usecase "Otevřít obrázek" as open
+  usecase "Vygenerovat obrázek" as generate
+  usecase "Upravit filtrem" as filter
+  usecase "Nastavit parametr filtru" as parameter
+  usecase "Vrátit změny" as undo
+  usecase "Porovnat s originálem" as compare
+  usecase "Uložit / Uložit jako" as save
+}
+user --> open
+user --> generate
+user --> filter
+user --> undo
+user --> compare
+user --> save
+parameter ..> filter : <<extend>>
+@enduml
