@@ -34,6 +34,19 @@ upravit ho filtry a výsledek uložit.
 | Ostření | – | konvoluce maticí 3×3, zvýrazní rozdíly |
 | Emboss | – | konvoluce maticí 3×3 s posunem 128, reliéf |
 
+## Ukázka aplikace
+
+![Okno aplikace](ukazka.png)
+
+## Ovládání
+
+| Akce | Zkratka |
+|------|---------|
+| Vygenerovat obrázek | Ctrl+N |
+| Otevřít | Ctrl+O |
+| Uložit / Uložit jako | Ctrl+S / Ctrl+Shift+S |
+| Zpět | Ctrl+Z |
+
 ## Struktura kódu
 
 - `image` – `PixelImage`, obrázek jako pole ARGB pixelů
@@ -45,3 +58,13 @@ upravit ho filtry a výsledek uložit.
 
 Nový filtr stačí napsat jako třídu s rozhraním `Filter` a přidat do `FilterRegistry`,
 v seznamu i v menu se objeví sám.
+
+## Závěr
+
+Editor splňuje všechny povinné funkce zadání: otevření a uložení obrázku, změnu velikosti okna,
+dvanáct filtrů (z toho šest s nastavitelným parametrem) a generování vlastního obrázku.
+Obrazové operace jsou oddělené od uživatelského rozhraní, takže je šlo otestovat samostatně
+a každý člen mohl pracovat na své části.
+
+Možná vylepšení: výřez části obrázku, náhled filtru během posouvání jezdce, zpracování velkých
+obrázků na pozadí.
